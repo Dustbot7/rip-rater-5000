@@ -1,0 +1,113 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Rip-Rater 5000™ — the stall-wall fart critic</title>
+<meta name="theme-color" content="#5b6b2f">
+<meta name="description" content="Rip one into your phone. A brutally honest AI critic scores it, roasts it, and checks it's not a fake.">
+<link rel="canonical" href="https://rip-rater-5000.netlify.app/">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="Rip-Rater 5000">
+<meta property="og:url" content="https://rip-rater-5000.netlify.app/">
+<meta property="og:title" content="Rip-Rater 5000™ — get your fart professionally rated & roasted">
+<meta property="og:description" content="Rip one into your phone. An AI critic scores Volume, Duration, Pitch and Texture, roasts it, and sniffs out fakes. Climb the leaderboard.">
+<meta property="og:image" content="https://rip-rater-5000.netlify.app/og.png">
+<meta property="og:image:width" content="1200"><meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="Rip-Rater 5000: a whoopee cushion and a gas gauge on a bathroom-tile wall">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="Rip-Rater 5000™ — get your fart professionally rated & roasted">
+<meta name="twitter:description" content="Rip one into your phone. An AI critic scores it, roasts it, and sniffs out fakes.">
+<meta name="twitter:image" content="https://rip-rater-5000.netlify.app/og.png">
+<link rel="manifest" href="/manifest.webmanifest"><link rel="icon" href="/icon.svg"><link rel="apple-touch-icon" href="/icon-192.png">
+<link rel="preload" href="/fonts/permanentmarker.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="/style.css"></head><body>
+<svg width="0" height="0" style="position:absolute" aria-hidden="true">
+  <defs>
+    <filter id="wobble"><feTurbulence type="fractalNoise" baseFrequency="0.03" numOctaves="2" seed="3"/><feDisplacementMap in="SourceGraphic" scale="3"/></filter>
+    <symbol id="stink" viewBox="0 0 40 60"><path d="M10 58c-8-10 8-14 0-26s8-16 0-28M22 58c-8-10 8-14 0-26s8-16 0-28M34 58c-8-10 8-14 0-26s8-16 0-28" fill="none" stroke="currentColor" stroke-width="4" stroke-linecap="round"/></symbol>
+    <symbol id="roll" viewBox="0 0 60 60"><circle cx="30" cy="30" r="22" fill="#f4efe0" stroke="#2b2418" stroke-width="3"/><circle cx="30" cy="30" r="8" fill="#ece6d4" stroke="#2b2418" stroke-width="2"/></symbol>
+  </defs>
+</svg>
+<header class="top">
+  <svg class="roll" aria-hidden="true"><use href="#roll"/></svg>
+  <h1 class="logo" aria-label="Rip-Rater 5000"><span class="rr" aria-hidden="true">Rip-Rater</span><span class="burst" aria-hidden="true"><b>5000</b></span><sup class="tm" aria-hidden="true">™</sup></h1>
+  <svg class="stink s1" aria-hidden="true"><use href="#stink"/></svg><svg class="stink s2" aria-hidden="true"><use href="#stink"/></svg>
+  <p class="asseen">★ As seen on the stall wall! ★</p><p class="tag">Rip one. Get rated. Get roasted.</p>
+  <p class="nickbar" id="nickBar"></p>
+</header>
+<main>
+<section id="recorder" class="stage">
+  <button id="rec" aria-label="Record a fart">
+    <svg class="cushion" viewBox="0 0 240 200" aria-hidden="true">
+      <path class="nozzle" d="M104 168c-4 14-2 26 16 28s20-14 16-28" fill="#8e4330" stroke="#2b2418" stroke-width="5" stroke-linejoin="round"/>
+      <path class="body" d="M120 16c62 0 104 34 104 78s-46 78-104 78S16 138 16 94 58 16 120 16z" fill="#a8553d" stroke="#2b2418" stroke-width="6"/>
+      <path d="M58 64c16-22 48-32 78-30" fill="none" stroke="#e3a48b" stroke-width="10" stroke-linecap="round" opacity=".7"/>
+      <path d="M60 128c30 18 90 18 120 0" fill="none" stroke="#7a3826" stroke-width="5" stroke-linecap="round" opacity=".6"/>
+    </svg>
+    <span id="recLabel">Tap to record</span>
+  </button>
+  <button class="btn ghost up" id="upBtn">or upload a voice memo / video</button><input type="file" id="upIn" accept="audio/*,video/*" hidden>
+  <button class="btn play" id="loadPlay" hidden>Play it back</button>
+  <div id="meter" aria-hidden="true"><div id="bar"></div></div>
+  <div id="stinkMeter" class="stink-meter" aria-hidden="true">
+    <svg class="stink-cloud" viewBox="0 0 80 60"><use href="#stink"/></svg>
+    <span class="stink-label">stink level</span>
+  </div>
+  <p id="status">Tap the cushion, let it rip, tap again. Max 10s recording, or upload up to 30s / 20 MB.</p>
+  <div id="micHelp" class="michelp" role="alert" hidden></div>
+</section>
+<section id="result" hidden></section>
+
+<nav class="tabbar" id="tabbar" role="tablist" aria-label="Sections">
+  <button class="tb" role="tab" data-tab="lb" aria-controls="pan-lb">🏆<span>Leaderboard</span></button>
+  <button class="tb" role="tab" data-tab="wars" aria-controls="pan-wars">⚔️<span>Fart Wars</span></button>
+  <button class="tb" role="tab" data-tab="friends" aria-controls="pan-friends">👯<span>Friends</span></button>
+  <button class="tb" role="tab" data-tab="saved" aria-controls="pan-saved">💾<span>Saved</span></button>
+  <button class="tb" role="tab" data-tab="history" aria-controls="pan-history">🕘<span>History</span></button>
+</nav>
+<section id="pan-lb" class="panel tp" role="tabpanel" data-pan="lb">
+  <div id="championBanner" class="champ-banner" hidden>
+    <span class="crown">👑</span> <b id="champName">Champion</b> won this week’s Fart Wars
+  </div>
+  <div class="phead"><h2 class="tape">Public leaderboard</h2><div class="tabs period mini"><button class="ptab on" data-p="week">This week</button><button class="ptab" data-p="all">All-time</button></div></div>
+  <p class="sub" id="lbNote">Anyone can see and play these. Tap a fart for its full review. 🤥 = judged fake (ranked below the real ones).</p>
+  <ol id="lb"><li>Loading…</li></ol>
+  <h3 class="minihead shame-head">Hall of Shame</h3>
+  <p class="sub small">The weakest (or most suspicious) rips of the week.</p>
+  <ol id="shame" class="board"><li class="empty">None yet this week.</li></ol>
+</section>
+<section id="pan-wars" class="panel tp" role="tabpanel" data-pan="wars" hidden>
+  <h2 class="tape">Fart Wars</h2>
+  <p class="sub">This week’s head-to-head. Listen to both, then vote for the better one. Audience decides the winner.</p>
+  <div id="warsArena" class="wars"><p class="empty">Loading matchup…</p></div>
+</section>
+<section id="pan-friends" class="panel tp" role="tabpanel" data-pan="friends" hidden>
+  <div class="phead"><h2 class="tape">Friends-only boards</h2><div class="tabs period mini"><button class="ptab on" data-p="week">This week</button><button class="ptab" data-p="all">All-time</button></div></div>
+  <div id="groupPick" hidden><select id="groupSel" aria-label="Choose group"></select></div>
+  <p class="sub" id="glbNote">Private boards: only people with the code can see or post.</p>
+  <ol id="glb" class="board"></ol>
+  <h3 class="minihead">Your groups</h3>
+  <ul id="groups" class="list"></ul>
+  <form id="mkGroup" class="inline"><input id="gName" maxlength="30" placeholder="New group name"><button class="btn">Create</button></form>
+  <form id="joinGroup" class="inline"><input id="gCode" maxlength="6" placeholder="Join code (6 letters)" autocapitalize="characters"><button class="btn">Join</button></form>
+</section>
+<section id="pan-saved" class="panel tp" role="tabpanel" data-pan="saved" hidden>
+  <h2 class="tape">Saved on my phone <small id="savedCount"></small></h2>
+  <p class="sub">Private — stored only on this device. You can post one within 7 days.</p>
+  <ul id="saved" class="list"></ul>
+</section>
+<section id="pan-history" class="panel tp" role="tabpanel" data-pan="history" hidden>
+  <h2 class="tape">My history</h2>
+  <p class="sub">Private, on this device. Forgot to post? Post from here within 7 days (audio kept for the last 10).</p>
+  <ul id="history" class="list"></ul><button id="clear" class="btn ghost">Clear history</button>
+</section>
+</main>
+<dialog id="nickDialog" aria-labelledby="nickDlgTitle">
+  <h2 id="nickDlgTitle">Pick your fart alias</h2>
+  <p>This is the name that shows next to every fart you post. You can change it later.</p>
+  <form id="nickDlgForm">
+    <label class="fld">Alias<input id="nickDlgIn" maxlength="20" placeholder="e.g. Captain Toot" autocomplete="nickname" required></label>
+    <button class="btn" type="submit">Save alias</button>
+  </form>
+</dialog>
+<dialog id="detail" aria-labelledby="dTitle"><button class="dclose" id="dClose" aria-label="Close">✕</button><div id="dBody"></div></dialog>
+<footer>Only numbers are sent for review. Audio leaves your phone only if you choose to post it.<br><small class="ver">v24</small></footer>
+<script src="/audio.js"></script><script src="/app.js"></script></body></html>
