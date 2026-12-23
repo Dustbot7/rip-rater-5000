@@ -3,8 +3,10 @@ const ZONE = "America/Edmonton";
 
 function store(name) {
   const token = process.env.BLOBS_TOKEN;
-  if (!token) throw new Error("Blobs token missing");
-  return getStore({ name, siteID: process.env.BLOBS_SITE_ID || "a250b007-b0b4-47e9-b9ac-dd3f140c408c", token });
+  if (token) {
+    return getStore({ name, siteID: process.env.BLOBS_SITE_ID || "a250b007-b0b4-47e9-b9ac-dd3f140c408c", token });
+  }
+  return getStore(name);
 }
 
 function json(status, body) {

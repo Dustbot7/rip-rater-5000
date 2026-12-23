@@ -2,8 +2,10 @@ const { getStore } = require("@netlify/blobs");
 
 function openStore(name) {
   const token = process.env.BLOBS_TOKEN;
-  if (!token) throw new Error("Blobs token missing");
-  return getStore({ name, siteID: process.env.BLOBS_SITE_ID || "a250b007-b0b4-47e9-b9ac-dd3f140c408c", token });
+  if (token) {
+    return getStore({ name, siteID: process.env.BLOBS_SITE_ID || "a250b007-b0b4-47e9-b9ac-dd3f140c408c", token });
+  }
+  return getStore(name);
 }
 function json(status, body) {
   return { statusCode: status, headers: { "content-type": "application/json", "cache-control": "no-cache" }, body: JSON.stringify(body) };
