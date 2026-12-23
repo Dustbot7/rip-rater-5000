@@ -1,6 +1,12 @@
 const { getStore } = require("@netlify/blobs");
 const ZONE = "America/Edmonton";
 
+function store(name) {
+  const token = process.env.BLOBS_TOKEN;
+  if (!token) throw new Error("Blobs token missing");
+  return getStore({ name, siteID: process.env.BLOBS_SITE_ID || "a250b007-b0b4-47e9-b9ac-dd3f140c408c", token });
+}
+
 function json(status, body) {
   return { statusCode: status, headers: { "content-type": "application/json", "cache-control": "no-cache" }, body: JSON.stringify(body) };
 }
@@ -73,8 +79,8 @@ async function weeksWonFor(cards, votes, entryId, weekId, phase) {
   return n;
 }
 async function payload(voter) {
-  const cards = getStore("war-cards");
-  const votes = getStore("war-votes");
+  const cards = store("war-cards");
+  const votes = store("war-votes");
   const parts = zoneParts();
   const weekId = mondayId(parts);
   const lastId = addDays(weekId, -7);
@@ -107,7 +113,7 @@ exports.handler = async (event) => {
       const currentId = mondayId(parts);
       if (body.weekId !== currentId) return json(400, { error: "That round is closed." });
       if (parts.weekday.startsWith("Sun") && Number(parts.hour) >= 20) return json(400, { error: "Voting closed for the week. Winner is up." });
-      const votes = getStore("war-votes");
+      const votes = store("war-votes");
       const key = `${body.weekId}:${body.voter}`;
       if (await votes.get(key)) return json(400, { error: "You already voted this week." });
       await votes.set(key, body.choice);

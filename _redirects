@@ -1,2 +1,6 @@
+/api/leaderboard /.netlify/functions/leaderboard 200
+/api/clip /.netlify/functions/clip 200
+/api/review /.netlify/functions/review 200
+/api/group /.netlify/functions/group 200
 /api/wars /.netlify/functions/wars 200
 /api/audience /.netlify/functions/audience 200
