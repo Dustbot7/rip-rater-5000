@@ -1,11 +1,7 @@
-const { getStore } = require("@netlify/blobs");
+const { connectLambda, getStore } = require("@netlify/blobs");
 const ZONE = "America/Edmonton";
 
 function store(name) {
-  const token = process.env.BLOBS_TOKEN;
-  if (token) {
-    return getStore({ name, siteID: process.env.BLOBS_SITE_ID || "a250b007-b0b4-47e9-b9ac-dd3f140c408c", token });
-  }
   return getStore(name);
 }
 
@@ -101,6 +97,7 @@ async function payload(voter) {
 }
 
 exports.handler = async (event) => {
+  connectLambda(event);
   try {
     if (event.httpMethod === "GET" || event.httpMethod === "HEAD") {
       const voter = (event.queryStringParameters || {}).voter || "";

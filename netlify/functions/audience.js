@@ -1,10 +1,6 @@
-const { getStore } = require("@netlify/blobs");
+const { connectLambda, getStore } = require("@netlify/blobs");
 
 function openStore(name) {
-  const token = process.env.BLOBS_TOKEN;
-  if (token) {
-    return getStore({ name, siteID: process.env.BLOBS_SITE_ID || "a250b007-b0b4-47e9-b9ac-dd3f140c408c", token });
-  }
   return getStore(name);
 }
 function json(status, body) {
@@ -20,6 +16,7 @@ function parseScore(value) {
 }
 
 exports.handler = async (event) => {
+  connectLambda(event);
   try {
     const bin = openStore("audience-votes");
     if (event.httpMethod === "GET" || event.httpMethod === "HEAD") {
