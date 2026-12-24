@@ -55,7 +55,11 @@ h1 .l2{display:block;font-size:2.7rem;color:var(--mustard);-webkit-text-stroke:1
   transform:rotate(-.6deg) scale(.6);opacity:0;transition:transform .55s cubic-bezier(.2,1.5,.4,1),opacity .3s}
 .card.in{transform:rotate(-.6deg) scale(1);opacity:1}
 .card::before{content:"";position:absolute;top:-16px;left:50%;width:110px;height:30px;margin-left:-55px;background:#e9dcae;opacity:.9;transform:rotate(-3deg);border-left:2px dashed #0002;border-right:2px dashed #0002}
-.card-head{display:flex;align-items:flex-start;gap:8px}
+.card-head{display:flex;align-items:flex-start;justify-content:space-between;gap:8px}
+.head-verdict{flex:none;display:flex;flex-direction:column;align-items:flex-end;margin-top:4px;font-family:system-ui,Roboto,"Segoe UI",sans-serif;font-size:.95rem;font-weight:700;line-height:1.15;text-align:right}
+.head-verdict small{font-size:.72rem;font-weight:600;color:var(--brown)}
+.head-verdict.Legit{color:var(--green)}.head-verdict.Suspicious{color:#b07d0e}.head-verdict.Fake{color:var(--red)}
+.detail-actions{margin:8px 0 4px}
 .card h3{flex:1;margin:4px 0 0;font-size:1.75rem;line-height:1.1;color:var(--brown)}
 .pencil{border:2px solid var(--ink);background:var(--tile);border-radius:var(--wob);font-size:1.2rem;width:40px;height:40px;cursor:pointer;flex:none}
 .overall{position:relative;width:230px;margin:6px auto 0;text-align:center}
@@ -231,7 +235,7 @@ footer .ver{opacity:.6;font-family:system-ui,sans-serif;font-size:.75rem}
 .ico.tiny{width:32px;height:32px;font-size:.9rem;vertical-align:middle;margin-right:4px}
 .ttl{display:inline-flex;align-items:center;gap:4px;max-width:100%}
 .intro-one{display:flex;justify-content:center;min-height:220px;align-items:center}
-.intro-pop{animation:warIn .45s ease both}
+.intro-pop{animation:warIn .9s ease both}
 @keyframes warIn{from{opacity:0;transform:translateY(18px) scale(.96)}to{opacity:1;transform:none}}
 .war-result{text-align:center;background:var(--paper);border:3px solid var(--ink);border-radius:var(--wob2);padding:18px 14px;box-shadow:3px 4px 0 #2b241840}
 .war-kicker{font-family:Marker;color:var(--brown);margin:0 0 6px}
@@ -320,3 +324,16 @@ dialog#nickDialog::backdrop,dialog#micWarn::backdrop,dialog#seedDialog::backdrop
 .dual{display:flex;flex-direction:column;align-items:flex-end;min-width:36px}
 .dual .aud{font-size:.75rem;color:var(--mustard);font-family:Marker}
 .lbrow.shame{opacity:.85}
+.gauge.vote{cursor:pointer;touch-action:none}
+.gauge.vote .needle{transition:none}
+.seed-top{display:flex;align-items:center;justify-content:space-between;gap:10px}
+.seed-top h2{margin:0}
+#seedDialog .seed-exit{width:auto;margin:0;padding:8px 16px;flex:none}
+@media (max-width:800px){
+  h2,h3,.btn,.tab,.ptab,#recLabel,.num,.stamp,.rk,.pts,.tag,#status,.bl,.fl,.fakeline,.fld,legend,.nickbar,.nickbar b,.byline,.aswho,.aswho b,.tb,.tb span,.review,.war-margin,.war-kicker,.war-won,.aud-avg,.aud-num,.seedrow .who,footer,.scorebit small,.score .slabel,.score .snum,.glabel,.minihead,.weeks-badge,.linkish,dialog,.bar b,.dfacts,.sub,.empty,.tally,.who,.ttl,.crit{
+    font-family:system-ui,Roboto,"Segoe UI",sans-serif !important;
+    letter-spacing:0;
+  }
+  body{font-size:16px;line-height:1.4}
+  .review,.byline,#status,.tag,.fakeline{font-size:1rem;line-height:1.35}
+}

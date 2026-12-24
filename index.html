@@ -67,10 +67,8 @@
   <div id="championBanner" class="champ-banner" hidden>
     <span class="crown">👑</span> <b id="champName">Champion</b>
   </div>
-  <div class="phead"><h2 class="tape">Public leaderboard</h2><div class="board-toggles"><div class="tabs rank mini"><button class="ptab on" data-rank="ai">AI critic</button><button class="ptab" data-rank="audience">Audience</button></div><div class="tabs period mini"><button class="ptab on" data-p="week">This week</button><button class="ptab" data-p="all">All-time</button></div></div></div>
+  <div class="phead"><h2 class="tape">Public leaderboard</h2><div class="board-toggles"><div class="tabs rank mini"><button class="ptab on" data-rank="ai">AI critic</button><button class="ptab" data-rank="audience">Audience score</button></div><div class="tabs period mini"><button class="ptab" data-p="week">This week</button><button class="ptab on" data-p="all">All-time</button></div></div></div>
   <ol id="lb"><li>Loading…</li></ol>
-  <h3 class="minihead shame-head">Hall of Shame</h3>
-  <ol id="shame" class="board"><li class="empty">None yet this week.</li></ol>
 </section>
 <section id="pan-wars" class="panel tp" role="tabpanel" data-pan="wars" hidden>
   <h2 class="tape">Fart Wars</h2>
@@ -78,7 +76,7 @@
   <div id="warsArena" class="wars"><p class="empty">Loading matchup…</p></div>
 </section>
 <section id="pan-friends" class="panel tp" role="tabpanel" data-pan="friends" hidden>
-  <div class="phead"><h2 class="tape">Friends-only boards</h2><div class="board-toggles"><div class="tabs rank mini"><button class="ptab" data-rank="ai">AI critic</button><button class="ptab" data-rank="audience">Audience</button></div><div class="tabs period mini"><button class="ptab on" data-p="week">This week</button><button class="ptab" data-p="all">All-time</button></div></div></div>
+  <div class="phead"><h2 class="tape">Friends-only boards</h2><div class="board-toggles"><div class="tabs rank mini"><button class="ptab" data-rank="ai">AI critic</button><button class="ptab" data-rank="audience">Audience score</button></div><div class="tabs period mini"><button class="ptab" data-p="week">This week</button><button class="ptab on" data-p="all">All-time</button></div></div></div>
   <div id="groupPick" hidden><select id="groupSel" aria-label="Choose group"></select></div>
   <ol id="glb" class="board"></ol>
   <h3 class="minihead">Your groups</h3>
@@ -98,7 +96,7 @@
 <dialog id="nickDialog" aria-labelledby="nickDlgTitle">
   <h2 id="nickDlgTitle">Pick your fart alias</h2>
   <form id="nickDlgForm">
-    <label class="fld">Alias<input id="nickDlgIn" maxlength="20" placeholder="e.g. Captain Toot" autocomplete="nickname" required></label>
+    <label class="fld"><input id="nickDlgIn" maxlength="20" placeholder="e.g. Captain Toot" autocomplete="nickname" required></label>
     <button class="btn" type="submit">Save alias</button>
   </form>
 </dialog>
@@ -106,11 +104,6 @@
   <h2 id="micWarnTitle">Don’t miss a fart</h2>
   <p>Please tap to record and allow the microphone so you don’t miss a fart!</p>
   <button class="btn" id="micOk" type="button">Got it</button>
-</dialog>
-<dialog id="seedDialog" aria-labelledby="seedTitle">
-  <h2 id="seedTitle">Rate the top 3</h2>
-  <div id="seedBody"></div>
-  <button class="btn" id="seedDone" type="button">Done</button>
 </dialog>
 <dialog id="detail" aria-labelledby="dTitle"><button class="dclose" id="dClose" aria-label="Close">✕</button><div id="dBody"></div></dialog>
 <footer>Made with ❤️ by FF Dicky</footer>
