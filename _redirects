@@ -4,3 +4,4 @@
 /api/group /.netlify/functions/group 200
 /api/wars /.netlify/functions/wars 200
 /api/audience /.netlify/functions/audience 200
+/api/admin /.netlify/functions/admin 200

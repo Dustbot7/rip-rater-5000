@@ -25,8 +25,12 @@ function addDays(id, days) {
   const dt = new Date(Date.UTC(y, m - 1, d + days));
   return `${dt.getUTCFullYear()}-${String(dt.getUTCMonth() + 1).padStart(2, "0")}-${String(dt.getUTCDate()).padStart(2, "0")}`;
 }
+const SILENT = new Set([
+  "de166621-43b1-45a8-9cae-48a1d764aeda",
+  "8520c975-3e47-44f2-b889-d9c78581dcf3",
+]);
 function pickPair(entries, weekId, avoid) {
-  const pool = entries.filter((e) => e.hasClip && e.id && e.verdict !== "Fake");
+  const pool = entries.filter((e) => e.hasClip && e.id && e.verdict !== "Fake" && !SILENT.has(String(e.id)));
   const sorted = [...pool].sort((a, b) => fnv(`${weekId}:${a.id}`) - fnv(`${weekId}:${b.id}`) || String(a.id).localeCompare(String(b.id)));
   const chosen = [];
   for (const e of sorted) { if (avoid.includes(String(e.id))) continue; chosen.push(e); if (chosen.length === 2) break; }
@@ -52,7 +56,26 @@ async function tally(votes, weekId, voter) {
 }
 async function ensureWeek(cards, weekId, avoid) {
   const saved = await cards.get(weekId, { type: "json" });
-  if (saved && saved.a && saved.b) return saved;
+  if (saved && saved.a && saved.b) {
+    if (!SILENT.has(saved.a.id) && !SILENT.has(saved.b.id)) return saved;
+    const entries = await board();
+    const taken = new Set(avoid);
+    const replace = (otherId) => {
+      taken.add(otherId);
+      const next = pickPair(entries, weekId, [...taken]);
+      return next.find((f) => f.id !== otherId) || next[0] || null;
+    };
+    if (SILENT.has(saved.a.id)) {
+      const next = replace(saved.b.id);
+      if (next) saved.a = next;
+    }
+    if (SILENT.has(saved.b.id)) {
+      const next = replace(saved.a.id);
+      if (next) saved.b = next;
+    }
+    await cards.setJSON(weekId, saved);
+    return saved;
+  }
   const pair = pickPair(await board(), weekId, avoid);
   if (pair.length < 2) throw new Error("Not enough posted farts with audio yet.");
   const card = { a: pair[0], b: pair[1] };

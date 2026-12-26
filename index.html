@@ -17,7 +17,6 @@
 <meta name="twitter:description" content="Rip one into your phone. An AI critic scores it, roasts it, and sniffs out fakes.">
 <meta name="twitter:image" content="https://rip-rater-5000.netlify.app/og.png">
 <link rel="manifest" href="/manifest.webmanifest"><link rel="icon" href="/icon.svg"><link rel="apple-touch-icon" href="/icon-192.png">
-<link rel="preload" href="/fonts/permanentmarker.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="stylesheet" href="/style.css"></head><body>
 <svg width="0" height="0" style="position:absolute" aria-hidden="true">
   <defs>
@@ -106,5 +105,20 @@
   <button class="btn" id="micOk" type="button">Got it</button>
 </dialog>
 <dialog id="detail" aria-labelledby="dTitle"><button class="dclose" id="dClose" aria-label="Close">✕</button><div id="dBody"></div></dialog>
-<footer>Made with ❤️ by FF Dicky</footer>
+<dialog id="installHelp" aria-labelledby="installTitle">
+  <h2 id="installTitle">Save to home screen</h2>
+  <p id="installText"></p>
+  <button class="btn" id="installClose" type="button">Got it</button>
+</dialog>
+<dialog id="adminDialog" aria-labelledby="adminTitle">
+  <button class="dclose" id="adminClose" type="button" aria-label="Close">✕</button>
+  <h2 id="adminTitle">Board admin</h2>
+  <form id="adminLogin">
+    <label class="fld">Password<input id="adminPass" type="password" autocomplete="current-password" required></label>
+    <p id="adminErr" class="sub" hidden></p>
+    <button class="btn" type="submit">Log in</button>
+  </form>
+  <div id="adminList" hidden></div>
+</dialog>
+<footer>Made with ❤️ by FF Dicky <button type="button" class="linkish" id="adminOpen">Admin</button></footer>
 <script src="/audio.js"></script><script src="/app.js"></script></body></html>

@@ -472,6 +472,11 @@ function bindStatic(){
   $$('.tb').forEach(b=>b.onclick=()=>{if(b.dataset.tab==='wars'){armWarsAudio();const f=openingClip(warsCache);if(f&&f.id){warsStartedId=f.id;loadClipUrl(f.id).then(url=>{p2.muted=false;p2.src=url;const pr=p2.play();if(pr)pr.catch(()=>{warsStartedId=null})}).catch(()=>{warsStartedId=null})}}setTab(b.dataset.tab);const tb=$('#tabbar');if(tb.getBoundingClientRect().top<0||tb.getBoundingClientRect().top>innerHeight*.6)tb.scrollIntoView({behavior:'smooth'})});
   const seedDone=$('#seedDone');if(seedDone)seedDone.onclick=closeSeed;
   const seedExit=$('#seedExit');if(seedExit)seedExit.onclick=closeSeed;
+  const home=$('#homeSave');if(home)home.onclick=openInstall;
+  const installClose=$('#installClose');if(installClose)installClose.onclick=()=>{const d=$('#installHelp');if(d&&d.close)d.close()};
+  const adminOpen=$('#adminOpen');if(adminOpen)adminOpen.onclick=openAdmin;
+  const adminClose=$('#adminClose');if(adminClose)adminClose.onclick=()=>{const d=$('#adminDialog');if(d&&d.close)d.close()};
+  const adminLogin=$('#adminLogin');if(adminLogin&&adminLogin.dataset.bound!=='1'){adminLogin.dataset.bound='1';adminLogin.onsubmit=onAdminLogin}
   const seedDlg=$('#seedDialog');if(seedDlg&&seedDlg.dataset.bound!=='1'){seedDlg.dataset.bound='1';seedDlg.addEventListener('close',()=>{localStorage.setItem('audIntro','1');lbStop()})}
   renderNickBar();
 }
@@ -501,10 +506,11 @@ function fighterBlock(f){return `<div class="fighter intro-pop">${fighterInner(f
 function bindWarsPlays(el){el.querySelectorAll('[data-clip]').forEach(b=>b.onclick=ev=>{ev.stopPropagation();playOther('/api/clip?id='+b.dataset.clip,b)})}
 function resultCard(card,label){const lead=leadOf(card);return `<div class="war-result intro-pop"><p class="war-kicker">${esc(label)}</p>${lead?`<p class="war-won">${esc(displayNick(lead.nick))}</p><p class="ttl">${clipBtn(lead)}“${esc(lead.title)}”</p><p class="war-margin">${marginLine(card)}</p>`:`<p class="war-margin">${marginLine(card)}</p>`}</div>`}
 let warsGen=0, warsCache=null, warsStartedId=null;
-async function renderWars(skipShow){
+async function renderWars(skipShow, ready){
   const gen=++warsGen;const el=$('#warsArena');if(!el)return;
-  el.innerHTML='<p class="empty">Opening the ring…</p>';
-  let d;try{const r=await fetch('/api/wars?voter='+encodeURIComponent(voterId()),{cache:'no-store'});d=await r.json();if(!r.ok)throw new Error(d.error||'Wars unavailable')}catch(e){el.innerHTML=`<p class="empty">${esc(e.message||'Wars unavailable.')}</p>`;return}
+  if(!ready)el.innerHTML='<p class="empty">Opening the ring…</p>';
+  let d=ready;
+  if(!d){try{const r=await fetch('/api/wars?voter='+encodeURIComponent(voterId()),{cache:'no-store'});d=await r.json();if(!r.ok)throw new Error(d.error||'Wars unavailable')}catch(e){el.innerHTML=`<p class="empty">${esc(e.message||'Wars unavailable.')}</p>`;return}}
   if(gen!==warsGen)return;warsCache=d;paintChamp(d);paintWeeks(d);
   if(d.winnerId){const mark=f=>f&&f.id===d.winnerId?{...f,weeksWon:d.weeksWon||0}:f;d.a=mark(d.a);d.b=mark(d.b);if(d.lastWeek){d.lastWeek.a=mark(d.lastWeek.a);d.lastWeek.b=mark(d.lastWeek.b)}}
   const reduced=matchMedia('(prefers-reduced-motion: reduce)').matches;
@@ -529,20 +535,63 @@ async function renderWars(skipShow){
   }
   const my=d.myVote;
   el.innerHTML=`<div class="matchup">
-    <div class="fighter ${my==='a'?'won':''}">${fighterInner(d.a)}<button class="btn vote" data-c="a" ${my?'disabled':''}>${my==='a'?'Your vote':'Vote'}</button><div class="tally">${d.votes.a} votes</div></div>
+    <div class="fighter ${my==='a'?'won':''}">${fighterInner(d.a)}<button type="button" class="btn vote" data-c="a" ${my?'disabled':''}>${my==='a'?'Your vote':'Vote'}</button><div class="tally">${d.votes.a} votes</div></div>
     <div class="vs">VS</div>
-    <div class="fighter ${my==='b'?'won':''}">${fighterInner(d.b)}<button class="btn vote" data-c="b" ${my?'disabled':''}>${my==='b'?'Your vote':'Vote'}</button><div class="tally">${d.votes.b} votes</div></div>
-  </div>`;
+    <div class="fighter ${my==='b'?'won':''}">${fighterInner(d.b)}<button type="button" class="btn vote" data-c="b" ${my?'disabled':''}>${my==='b'?'Your vote':'Vote'}</button><div class="tally">${d.votes.b} votes</div></div>
+  </div>${my?'<p class="war-note">Vote saved.</p>':''}`;
   bindWarsPlays(el);
   el.querySelectorAll('.vote').forEach(btn=>btn.onclick=async()=>{
+    const choice=btn.dataset.c;
+    if(choice!=='a'&&choice!=='b')return;
     btn.disabled=true;
-    try{const r=await fetch('/api/wars',{method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify({voter:voterId(),choice:btn.dataset.c,weekId:d.weekId})});const j=await r.json();if(!r.ok)throw new Error(j.error||'Vote failed');renderWars(true)}catch(e){say(e.message||'Vote failed',1);btn.disabled=false}
+    try{
+      const r=await fetch('/api/wars',{method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify({voter:voterId(),choice,weekId:d.weekId})});
+      const j=await r.json();
+      if(!r.ok)throw new Error(j.error||'Vote failed');
+      const votes={a:Number(j.votes&&j.votes.a)||0,b:Number(j.votes&&j.votes.b)||0};
+      let mine=j.myVote;
+      if(mine!=='a'&&mine!=='b'){mine=choice;votes[choice]+=1}
+      renderWars(true,{...j,myVote:mine,votes});
+    }catch(e){
+      const note=document.createElement('p');note.className='war-note err';note.textContent=e.message||'Vote failed';el.appendChild(note);btn.disabled=false;
+    }
   });
 }
 (async()=>{try{const r=await fetch('/api/wars?voter='+encodeURIComponent(voterId()),{cache:'no-store'});if(r.ok){const d=await r.json();warsCache=d;[d.a,d.b].forEach(f=>f&&f.id&&loadClipUrl(f.id).catch(()=>{}));paintChamp(d);paintWeeks(d)}}catch{}})();
 
 // ---------- first-visit nickname popup ----------
 function maybeAskNick(){if(!getNick())openNickDialog('')}
+let installEvent=null;
+window.addEventListener('beforeinstallprompt',e=>{e.preventDefault();installEvent=e});
+function openInstall(){
+  if(installEvent){const ev=installEvent;installEvent=null;ev.prompt();return}
+  const dlg=$('#installHelp'),p=$('#installText');if(!dlg||!p)return;
+  const ua=navigator.userAgent||'';
+  p.textContent=/iphone|ipad|ipod/i.test(ua)?'Tap the Share button, then Add to Home Screen.':/android/i.test(ua)?'Tap the browser menu, then Add to Home screen or Install app.':'Use the browser menu and choose Install app or Add to Home Screen.';
+  if(!dlg.open)dlg.showModal?dlg.showModal():dlg.setAttribute('open','');
+}
+async function drawAdmin(entries){
+  const list=$('#adminList'),form=$('#adminLogin');if(!list)return;
+  if(form)form.hidden=true;list.hidden=false;
+  list.innerHTML=entries.map(e=>`<div class="admin-row${e.hidden?' gone':''}"><div><b>${esc(e.title||'(blank title)')}</b><small>${esc(e.nick||'Anonymous')} · ${esc(e.overall)}</small></div><button type="button" class="btn ghost" data-id="${esc(e.id)}" data-act="${e.hidden?'restore':'hide'}">${e.hidden?'Restore':'Delete'}</button></div>`).join('')||'<p class="empty">No posts.</p>';
+  list.querySelectorAll('button[data-id]').forEach(b=>b.onclick=async()=>{
+    b.disabled=true;
+    try{const r=await fetch('/api/admin',{method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify({action:b.dataset.act,id:b.dataset.id})});const j=await r.json();if(!r.ok)throw new Error(j.error||'Could not update');const again=await fetch('/api/admin');const data=await again.json();if(!again.ok)throw new Error(data.error||'Could not reload');drawAdmin(data.entries||[]);if(curTab==='lb'||curTab==='friends')loadLb()}catch(err){b.disabled=false;const er=$('#adminErr');if(er){er.hidden=false;er.textContent=err.message||'Could not update'}}
+  });
+}
+async function openAdmin(){
+  const dlg=$('#adminDialog');if(!dlg)return;
+  if(!dlg.open)dlg.showModal?dlg.showModal():dlg.setAttribute('open','');
+  const err=$('#adminErr');if(err)err.hidden=true;
+  try{const r=await fetch('/api/admin');if(r.ok){const d=await r.json();drawAdmin(d.entries||[]);return}}catch{}
+  const form=$('#adminLogin'),list=$('#adminList');if(form)form.hidden=false;if(list)list.hidden=true;
+}
+async function onAdminLogin(e){
+  e.preventDefault();
+  const err=$('#adminErr'),pass=$('#adminPass');
+  try{const r=await fetch('/api/admin',{method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify({action:'login',password:pass?pass.value:''})});const j=await r.json();if(!r.ok)throw new Error(j.error||'Wrong password.');if(pass)pass.value='';openAdmin()}catch(ex){if(err){err.hidden=false;err.textContent=ex.message||'Wrong password.'}}
+}
+if('serviceWorker'in navigator)navigator.serviceWorker.register('/sw.js').catch(()=>{});
 bindStatic();
 (async()=>{const q=new URLSearchParams(location.search).get('group');
   let start=TABS.includes(localStorage.getItem(TKEY))?localStorage.getItem(TKEY):'lb';
